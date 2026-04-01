@@ -3,6 +3,7 @@ import { useReactFlow, useNodesInitialized } from 'reactflow';
 import { identifyProcessSegments } from '@/hooks/segmentIdentifier';
 import { layoutParallelSegments, calculateConvergenceY, layoutSerialSegments } from '@/hooks/segmentLayoutCalculator';
 import { FlowNode, RecipeEdge } from '@/types/recipe';
+import { estimateFlowNodeSize, getDefaultNodeSize } from '@/services/textMeasurementService';
 
 interface LayoutControllerProps {
   onLayoutComplete: () => void;
@@ -149,15 +150,50 @@ export function LayoutController({ onLayoutComplete, onNodesUpdate, layoutTrigge
         edgeCount: edges.length,
       });
 
-      // ========== 收集真实尺寸（React Flow 测量的） ==========
+      // ========== 收集真实尺寸（React Flow 测量）+ pretext 首轮预估 ==========
       const nodeHeights: Record<string, number> = {};
       const nodeWidths: Record<string, number> = {};
-      nodes.forEach(node => {
-        // React Flow 11 中节点尺寸存储在 node.width 和 node.height
-        // 未测量时使用默认值
-        nodeHeights[node.id] = node.height || 120;
-        nodeWidths[node.id] = node.width || 200;
+      const incomingEdgeCount = new Map<string, number>();
+      edges.forEach(edge => {
+        incomingEdgeCount.set(edge.target, (incomingEdgeCount.get(edge.target) || 0) + 1);
       });
+
+      let estimatedNodes = 0;
+      let fallbackNodes = 0;
+      const defaultSize = getDefaultNodeSize();
+      nodes.forEach(node => {
+        // React Flow 11 中节点尺寸存储在 node.width 和 node.height。
+        // 双阶段策略：已测量优先，其次 pretext 预估，最后固定兜底。
+        if (node.width && node.height) {
+          nodeHeights[node.id] = node.height;
+          nodeWidths[node.id] = node.width;
+          return;
+        }
+
+        const inputCount = incomingEdgeCount.get(node.id) || 0;
+        const estimated = estimateFlowNodeSize(node, inputCount);
+        if (estimated.usedEstimator) {
+          nodeHeights[node.id] = estimated.height;
+          nodeWidths[node.id] = estimated.width;
+          estimatedNodes++;
+        } else {
+          nodeHeights[node.id] = defaultSize.height;
+          nodeWidths[node.id] = defaultSize.width;
+          fallbackNodes++;
+        }
+      });
+
+      const estimatorDebugEnabled =
+        typeof window !== 'undefined' && localStorage.getItem('debug_layout_estimate') === 'true';
+      if (estimatorDebugEnabled || estimatedNodes > 0 || fallbackNodes > 0) {
+        console.log('[LayoutController] 预估尺寸统计:', {
+          measuredNodes: measuredNodes.length,
+          estimatedNodes,
+          fallbackCount: fallbackNodes,
+          total: nodes.length,
+          iterationCount: layoutIterationRef.current,
+        });
+      }
 
       // ========== 步骤1: 识别工艺段 ==========
       const { parallelSegments, serialSegments, convergenceNode } = identifyProcessSegments(nodes, edges);

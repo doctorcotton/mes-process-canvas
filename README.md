@@ -1,4 +1,4 @@
-# MES 饮料制造配方编辑器
+# MES 工序画布
 
 [![React](https://img.shields.io/badge/React-18-blue)](https://reactjs.org/) [![TypeScript](https://img.shields.io/badge/TypeScript-5.2-blue)](https://www.typescriptlang.org/) [![Vite](https://img.shields.io/badge/Vite-5.0-646CFF)](https://vitejs.dev/) [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38B2AC)](https://tailwindcss.com/) [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
@@ -121,7 +121,7 @@ npm start
 ## 📂 项目结构
 
 ```
-mes-recipe-editor/
+mes-process-canvas/
 ├── src/
 │   ├── components/     # React 组件 (Editor, Graph, Config, etc.)
 │   ├── hooks/          # Custom Hooks (UseSocketSync, Layout, etc.)

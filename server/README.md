@@ -79,7 +79,7 @@ WEBHOOK_URL="https://your-webhook-url.com" SERVICE_NAME="我的服务" npm run d
 FRONTEND_PORT=8080 WEBHOOK_URL="https://your-webhook-url.com" npm run dev
 
 # 配置完整前端 URL（适用于部署在 GitHub Pages 或其他域名）
-FRONTEND_URL="https://your-username.github.io/MES---/" WEBHOOK_URL="https://your-webhook-url.com" npm run dev
+FRONTEND_URL="https://your-username.github.io/mes-process-canvas/" WEBHOOK_URL="https://your-webhook-url.com" npm run dev
 ```
 
 服务器启动时会自动：
