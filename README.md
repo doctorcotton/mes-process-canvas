@@ -11,6 +11,7 @@
 - 🎯 **双视图实时联动**：表格数据与流程图实时双向同步，所见即所得。
 - 🧠 **自研智能布局**：摒弃传统 Dagre 布局，采用专为工艺流程设计的**DFS 工艺段识别 + 分段布局算法**，自动识别串行/并行逻辑，生成美观、规范的流程图。
 - 🔧 **动态字段配置**：基于 SQLite 数据库驱动的字段系统，支持 Text, Number, Select, Array, Object 等多种类型，**无需修改代码即可动态扩展表单**。
+- 🏭 **全工艺覆盖**：支持溶解、调配、UHT杀菌、无菌灌装等 15+ 种专业工艺类型，并针对不同工艺提供定制化参数面板。
 - 📊 **智能设备调度**：自动计算设备占用时间线，生成生产排程甘特图，支持研发/生产双视图切换。
 - 🤝 **多人实时协作**：基于 WebSocket 的多人在线协同，具备细粒度的编辑锁机制和心跳检测，防止数据冲突。
 - 🎨 **现代化 UI**：基于 Shadcn/UI + Tailwind CSS 构建，提供流畅的交互体验和专业的视觉呈现。
@@ -42,7 +43,7 @@
 
 ### 5. 企业级协作
 - **编辑锁机制**：申请/释放编辑权限，防止多人同时修改同一配方。
-- **状态感知**：实时显示在线用户列表及其操作状态。
+- **状态感知**：实时显示在线用户列表及其 IP 信息。
 - **演示模式**：提供只读的演示模式，用于培训或展示，不影响生产数据。
 - **自动保存**：编辑状态下自动定时保存，确保数据安全。
 
@@ -110,6 +111,13 @@ npm run build
 npm start
 ```
 
+### 4. 远程访问 (可选)
+如果需要远程访问本地开发环境，可以使用内置的 ngrok 脚本：
+
+```bash
+./ngrok-start.sh
+```
+
 ## 📂 项目结构
 
 ```
@@ -124,8 +132,11 @@ mes-recipe-editor/
 ├── server/
 │   ├── src/            # 后端源码
 │   └── recipe.db       # SQLite 数据库文件 (自动生成)
+├── docs/               # 详细文档目录
+│   ├── AUTO_LAYOUT_ALGORITHM.md # 自研布局算法详细文档
+│   └── RECIPE-ALGORITHM-GUIDE.md # 配方生图算法技术导航
 ├── AI-GUIDE.md         # AI 助手技术导航文档
-└── AUTO_LAYOUT_ALGORITHM.md # 自研布局算法详细文档
+└── README.md           # 项目说明文档
 ```
 
 ## 📖 使用文档
@@ -133,8 +144,8 @@ mes-recipe-editor/
 更详细的技术细节和开发指南，请参阅以下文档：
 
 - **[AI-GUIDE.md](./AI-GUIDE.md)**: 面向开发者的详细技术导航和架构说明。
-- **[AUTO_LAYOUT_ALGORITHM.md](./AUTO_LAYOUT_ALGORITHM.md)**: 深入了解自研的工艺流布局算法原理。
-- **[IMPLEMENTATION_SUMMARY.md](./IMPLEMENTATION_SUMMARY.md)**: 项目实施总结与变更记录。
+- **[AUTO_LAYOUT_ALGORITHM.md](./docs/AUTO_LAYOUT_ALGORITHM.md)**: 深入了解自研的工艺流布局算法原理。
+- **[RECIPE-ALGORITHM-GUIDE.md](./docs/RECIPE-ALGORITHM-GUIDE.md)**: 配方生图算法的核心设计与数据模型。
 
 ## 📄 许可证
 

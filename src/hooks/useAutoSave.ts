@@ -101,7 +101,7 @@ export function useAutoSave() {
         // 获取 socketId，用于服务端排除提交者
         const socketId = socketService.getSocket()?.id || null;
         
-        const response = await fetch('http://localhost:3001/api/recipe', {
+        const response = await fetch('/api/recipe', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({

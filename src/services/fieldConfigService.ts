@@ -1,6 +1,6 @@
 import { FieldConfig, ProcessType } from '../types/fieldConfig';
 
-const API_BASE = 'http://localhost:3001/api/config/fields';
+const API_BASE = '/api/config/fields';
 
 export const fieldConfigService = {
     async getAllConfigs(): Promise<FieldConfig[]> {
@@ -43,7 +43,7 @@ export const fieldConfigService = {
     },
 
     async syncDefaults(): Promise<void> {
-        const response = await fetch('http://localhost:3001/api/config/sync', {
+        const response = await fetch('/api/config/sync', {
             method: 'POST',
         });
         if (!response.ok) throw new Error('Failed to sync defaults');

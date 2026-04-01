@@ -26,7 +26,7 @@ export function useDemoMode() {
   const exitDemoMode = async () => {
     // 从服务器重新加载最新数据
     try {
-      const response = await fetch('http://localhost:3001/api/recipe');
+      const response = await fetch('/api/recipe');
       if (response.ok) {
         const recipe = await response.json();
         syncFromServer(recipe, recipe.version || 1);
