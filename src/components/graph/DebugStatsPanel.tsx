@@ -15,17 +15,17 @@ export function DebugStatsPanel({ enabled }: { enabled: boolean }) {
     if (nodes.length === 0) return null;
     
     // React Flow 11 中节点尺寸存储在 node.width 和 node.height
-    const allMeasured = nodes.every(n => n.width && n.height);
+    const allMeasured = nodes.every(n => n.width != null && n.height != null);
     if (!allMeasured) return null;
     
     // 收集节点尺寸
     const nodeHeights: Record<string, number> = {};
     const nodePositions: Record<string, { x: number; y: number }> = {};
     nodes.forEach(n => {
-      nodeHeights[n.id] = n.height || 120;
+      nodeHeights[n.id] = n.height ?? 120;
       nodePositions[n.id] = {
-        x: n.position.x + (n.width || 200) / 2,
-        y: n.position.y + (n.height || 120) / 2
+        x: n.position.x + (n.width ?? 200) / 2,
+        y: n.position.y + (n.height ?? 120) / 2
       };
     });
     

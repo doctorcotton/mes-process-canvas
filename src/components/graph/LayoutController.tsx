@@ -11,6 +11,10 @@ interface LayoutControllerProps {
   layoutTrigger: string;
 }
 
+function hasMeasuredNodeSize(node: FlowNode): node is FlowNode & { width: number; height: number } {
+  return node.width != null && node.height != null;
+}
+
 /**
  * LayoutController - Headless Component
  * 
@@ -92,8 +96,8 @@ export function LayoutController({ onLayoutComplete, onNodesUpdate, layoutTrigge
 
       // 检查节点尺寸（放宽条件：允许部分节点未测量，使用默认尺寸继续布局）
       // React Flow 11 中节点尺寸存储在 node.width 和 node.height
-      const measuredNodes = nodes.filter(n => n.width && n.height);
-      const unmeasuredNodes = nodes.filter(n => !n.width || !n.height);
+      const measuredNodes = nodes.filter(hasMeasuredNodeSize);
+      const unmeasuredNodes = nodes.filter(n => !hasMeasuredNodeSize(n));
       console.log('[LayoutController] 节点尺寸检查:', {
         total: nodes.length,
         measured: measuredNodes.length,
@@ -164,7 +168,7 @@ export function LayoutController({ onLayoutComplete, onNodesUpdate, layoutTrigge
       nodes.forEach(node => {
         // React Flow 11 中节点尺寸存储在 node.width 和 node.height。
         // 双阶段策略：已测量优先，其次 pretext 预估，最后固定兜底。
-        if (node.width && node.height) {
+        if (hasMeasuredNodeSize(node)) {
           nodeHeights[node.id] = node.height;
           nodeWidths[node.id] = node.width;
           return;
