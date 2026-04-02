@@ -1,3 +1,6 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import express from 'express';
 import { createServer } from 'http';
 import { Server } from 'socket.io';
@@ -8,6 +11,31 @@ import { lockManager } from './lockManager';
 import { userManager } from './userManager';
 import { RecipeData, SocketUser } from './types';
 import { getLocalIP } from './utils/network';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+/** 供根目录 Vite 读取实际监听端口（默认端口被占用顺延时使用） */
+const DEV_PORT_FILE = path.resolve(__dirname, '..', '.dev-backend-port');
+const MAX_PORT_OFFSET = 30;
+
+function clearDevPortFile() {
+  try {
+    fs.unlinkSync(DEV_PORT_FILE);
+  } catch {
+    // 文件不存在等可忽略
+  }
+}
+
+function writeDevPortFile(port: number) {
+  try {
+    fs.writeFileSync(DEV_PORT_FILE, String(port), 'utf8');
+  } catch (e) {
+    console.warn('无法写入 .dev-backend-port（前端代理可能仍指向默认端口）:', e);
+  }
+}
+
+clearDevPortFile();
 
 const app = express();
 const httpServer = createServer(app);
@@ -391,16 +419,52 @@ async function sendFeishuWebhook(hostIP: string, backendPort: number): Promise<v
   }
 }
 
-const PORT = parseInt(process.env.PORT || '3001', 10);
+const preferredPort = Number.parseInt(process.env.PORT || '3001', 10);
 const HOST = '0.0.0.0'; // 绑定到所有网络接口，允许局域网访问
+let listenPort = preferredPort;
 
-httpServer.listen(PORT, HOST, async () => {
+function exitAfterCleanup(code: number) {
+  clearDevPortFile();
+  process.exit(code);
+}
+
+process.once('SIGINT', () => exitAfterCleanup(0));
+process.once('SIGTERM', () => exitAfterCleanup(0));
+
+function onListening() {
+  const boundPort = listenPort;
+  writeDevPortFile(boundPort);
   const localIP = getLocalIP();
-  console.log(`服务器运行在 http://localhost:${PORT}`);
-  console.log(`局域网访问地址: http://${localIP}:${PORT}`);
+  console.log(`服务器运行在 http://localhost:${boundPort}`);
+  console.log(`局域网访问地址: http://${localIP}:${boundPort}`);
+  if (boundPort !== preferredPort) {
+    console.warn(
+      `端口 ${preferredPort} 已被占用，已顺延至 ${boundPort}。`
+      + '若根目录已单独运行 npm run dev，请重启前端以刷新 Vite 代理；推荐改用 npm run dev:all。',
+    );
+  }
 
-  // 发送 webhook 通知（异步，不阻塞启动）
-  sendFeishuWebhook(localIP, PORT).catch(err => {
+  sendFeishuWebhook(localIP, boundPort).catch(err => {
     console.error('Webhook 发送异常:', err);
   });
+}
+
+httpServer.on('error', (err: NodeJS.ErrnoException) => {
+  if (err.code !== 'EADDRINUSE') {
+    console.error(err);
+    exitAfterCleanup(1);
+    return;
+  }
+  if (listenPort - preferredPort >= MAX_PORT_OFFSET) {
+    console.error(
+      `无法在 ${preferredPort}–${preferredPort + MAX_PORT_OFFSET} 内找到可用端口，请释放端口或设置 PORT。`,
+    );
+    exitAfterCleanup(1);
+    return;
+  }
+  console.warn(`端口 ${listenPort} 已被占用，顺延尝试 ${listenPort + 1}…`);
+  listenPort += 1;
+  httpServer.listen(listenPort, HOST, onListening);
 });
+
+httpServer.listen(listenPort, HOST, onListening);

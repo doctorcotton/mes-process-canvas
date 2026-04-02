@@ -15,8 +15,12 @@ const getSocketUrl = () => {
     // 使用当前域名，Socket.IO 会自动添加 /socket.io/ 路径
     return window.location.origin;
   }
-  
-  // 开发环境，直接连接后端
+
+  // 开发环境：经 Vite 同源代理 /socket.io，避免硬编码后端端口（与顺延端口一致）
+  if ((import.meta as any).env?.DEV) {
+    return window.location.origin;
+  }
+
   return `${window.location.protocol}//${window.location.hostname}:3001`;
 };
 

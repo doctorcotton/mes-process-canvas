@@ -82,22 +82,31 @@ npm install
 
 ### 2. 启动开发环境
 
-你需要同时启动后端服务器（用于数据存储和协作）和前端应用。
+你需要同时启动后端服务器（用于数据存储和协作）和前端应用。仅运行 `npm run dev` 只会启动前端，访问 `/api` 会出现代理连接失败，属正常现象。
 
-**启动后端：**
+**推荐（一条命令同时起前后端）：**
 ```bash
+# 在项目根目录（会先等后端写出端口文件再启动 Vite）
+npm install
+npm run dev:all
+```
+
+**或分两个终端：**
+```bash
+# 终端 1：后端（默认 3001；若被占用会自动顺延到 3002…，并写入 server/.dev-backend-port）
 cd server
+npm install
 npm run dev
-# 服务器运行在 http://localhost:3001
 ```
 
-**启动前端：**
 ```bash
-# 在项目根目录
+# 终端 2：前端（默认 http://127.0.0.1:5173，与 localhost 等价）
 npm run dev
-# 应用运行在 http://localhost:5173
-# 同时可以通过局域网 IP 访问，例如：http://10.201.56.169:5173
 ```
+
+若后端因端口占用已顺延，且你是**先起前端、后起后端**，请**重启一次**根目录的 `npm run dev`，以便 Vite 重新读取 `server/.dev-backend-port`。也可设置环境变量 `VITE_API_PORT` 强制指定代理端口。
+
+需要局域网访问前端时：`VITE_HOST=0.0.0.0 npm run dev`（或 `dev:all` 前同样设置）。
 
 ### 3. 构建生产版本
 

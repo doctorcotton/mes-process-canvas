@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "dev:all": "concurrently -k -n server,web -c blue,green \"npm run dev --prefix server\" \"wait-on file:server/.dev-backend-port && vite\""
   },
   "dependencies": {
     "@chenglou/pretext": "^0.0.3",
@@ -50,6 +51,8 @@
     "tailwindcss": "^3.4.0",
     "tailwindcss-animate": "^1.0.7",
     "typescript": "^5.2.2",
-    "vite": "^5.0.8"
+    "vite": "^5.0.8",
+    "concurrently": "^9.1.2",
+    "wait-on": "^8.0.1"
   }
 }

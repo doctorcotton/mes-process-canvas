@@ -28,3 +28,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# 本地后端实际监听端口（npm run dev 时由 server 写入，供 Vite 代理）
+server/.dev-backend-port
